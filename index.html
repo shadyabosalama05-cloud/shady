@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار صداقتي المخصص</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+            color: #333;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #1f1c2c;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        .input-group {
+            margin: 25px 0;
+        }
+        
+        .name-input, .text-answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            box-sizing: border-box;
+            outline: none;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .text-answer-input {
+            text-align: right;
+            resize: none;
+            height: 100px;
+            margin-bottom: 15px;
+        }
+
+        .name-input:focus, .text-answer-input:focus {
+            border-color: #928dab;
+        }
+
+        .btn {
+            background-color: #1f1c2c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            box-sizing: border-box;
+            transition: background-color 0.2s;
+        }
+
+        .btn:active {
+            background-color: #3a3651;
+        }
+
+        .progress-bar {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #1f1c2c;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            width: 100%;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            color: #495057;
+            text-align: right;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-btn:active {
+            background-color: #928dab;
+            color: white;
+            border-color: #928dab;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            background-color: #f1f2f6;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            border: 5px solid #2ecc71;
+        }
+
+        .score-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #e67e22;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .review-section {
+            margin-top: 30px;
+            text-align: right;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .review-title {
+            text-align: center;
+            font-size: 18px;
+            color: #1f1c2c;
+            margin-bottom: 15px;
+        }
+
+        .review-item {
+            background-color: #f9f9f9;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-right: 4px solid #ddd;
+        }
+
+        .review-item.correct-item {
+            border-right-color: #2ecc71;
+        }
+
+        .review-item.wrong-item {
+            border-right-color: #e74c3c;
+        }
+
+        .user-choice {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .user-choice.is-correct {
+            color: #2ecc71;
+        }
+
+        .correct-answer {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        /* تنسيق جدول المنافسة والترتيب */
+        .leaderboard-section {
+            margin-top: 30px;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 12px;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+
+        .leaderboard-table th {
+            background-color: #1f1c2c;
+            color: white;
+            border-radius: 4px;
+        }
+
+        .leaderboard-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .top-rank {
+            font-weight: bold;
+            color: #e67e22;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <!-- 1. شاشة إدخال الاسم -->
+        <div id="start-screen" class="screen active">
+            <h1>مرحباً بك في اختبار صديقي المفضل</h1>
+            <p>اكتب اسمك الحقيقي أولاً لبدء التحدي:</p>
+            <div class="input-group">
+                <input type="text" id="username-input" class="name-input" placeholder="اكتب اسمك هنا..." autocomplete="off">
+            </div>
+            <button class="btn" onclick="startQuiz()">ابدأ الاختبار الآن</button>
+        </div>
+
+        <!-- 2. شاشة الأسئلة -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar" id="progress-text">السؤال 1 من 20</div>
+            <div class="question" id="question-text">جاري تحميل السؤال...</div>
+            
+            <!-- اختيارات الأسئلة العادية -->
+            <div class="options-list" id="options-container"></div>
+            
+            <!-- خانة الأسئلة النصية -->
+            <div id="text-answer-container" style="display: none;">
+                <textarea id="text-answer-field" class="text-answer-input" placeholder="اكتب إجابتك أو رسالتك هنا بالتفصيل..."></textarea>
+                <button class="btn" onclick="submitTextAnswer()">تأكيد الإجابة والانتقال للتالي</button>
+            </div>
+        </div>
+
+        <!-- 3. شاشة النتيجة والنهاية والمراجعة ولوحة الصدارة -->
+        <div id="result-screen" class="screen">
+            <h1>انتهى الاختبار</h1>
+            <p>يا <span id="display-name" style="font-weight: bold; color: #928dab;"></span>، لقد أتممت الاختبار بنجاح.</p>
+            
+            <div class="score-circle">
+                <div class="score-number"><span id="score-text">0</span> / 20</div>
+            </div>
+
+            <p style="font-weight: bold; color: #7f8c8d;">تم إرسال إجاباتك ورسالتك السرية بنجاح</p>
+            <div id="loading-status" class="loading-text" style="display:none;">جاري تحديث لوحة الصدارة...</div>
+
+            <!-- قسم لوحة صدارة المنافسة -->
+            <div class="leaderboard-section">
+                <div class="review-title" style="font-weight: bold; color: #e67e22;">لوحة صدارة المتنافسين</div>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>الترتيب</th>
+                            <th>الاسم</th>
+                            <th>الدرجة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-rows">
+                        <!-- سيتم تعبئتها ديناميكياً -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- قسم مراجعة الإجابات للصديق -->
+            <div class="review-section">
+                <div class="review-title">مراجعة إجاباتك الحالية:</div>
+                <div id="review-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const MY_EMAIL = "Shadyabosalama05@gmail.com"; 
+
+        const quizData = [
+            { type: "choice", question: "1. عيد ميلادي إمتى؟", options: ["24/10/2004", "15/5/2004", "24/11/2003", "10/10/2004"], correct: 0 },
+            { type: "choice", question: "2. كم طولي؟", options: ["174 سم", "175 سم", "176 سم"], correct: 1 },
+            { type: "choice", question: "3. أصعب فترة مريت بيها في حياتي؟", options: ["2023", "2024", "2025", "2026"], correct: 2 },
+            { type: "choice", question: "4. لما أحس بالزعل بعمل إيه؟", options: ["بقعد مع نفسي", "بروح اكلم الشخص المفضل ليا", "بخرج الشارع"], correct: 0 },
+            { type: "choice", question: "5. لوني المفضل؟", options: ["أبيض", "بني", "أسود", "بنفسجي"], correct: 2 },
+            { type: "choice", question: "6. أنا حالياً عندي كام سنة？", options: ["20 سنة", "21 سنة", "22 سنة"], correct: 1 },
+            { type: "choice", question: "7. إيه أكتر أبلكيشن بستخدمه؟", options: ["ببجي", "واتساب", "انستجرام", "تيك توك"], correct: 3 },
+            { type: "choice", question: "8. إيه أغنيتي المفضلة العربية؟", options: ["ثرثرة - ليجي سي", "12 دقيقة - مروان موسى", "21 - ويجز", "عزرائيل - ابيوسف"], correct: 2 },
+            { type: "choice", question: "9. الفصل المفضل ليا؟", options: ["صيف", "خريف", "شتاء", "ربيع"], correct: 2 },
+            { type: "choice", question: "10. الفترة الحالية بفضل أعمل إيه؟", options: ["اخرج مع شخص بحبه", "اتفرج علي ماتش كورة", "العب ببجي", "اقعد لوحدي و اسمع اغاني"], correct: 0 },
+            { type: "choice", question: "11. إيه أحسن يوم في حياتي لحد الآن؟", options: ["يوم التبرع بالدم", "يوم خروجة حديقة الأزهر", "يوم خروجة المصيف", "يوم خروجة المحلة"], correct: 0 },
+            { type: "choice", question: "12. إيه هو الوقت المفضل ليا في اليوم؟", options: ["وقت الفجر", "وقت الضهر", "وقت المغرب", "وقت العشا"], correct: 0 },
+            { type: "choice", question: "13. بفضل في الخروجات أعمل إيه؟", options: ["أعيش اللحظه منغير ما اصور", "اصور كل لحظة علشان تبقى ذكرى", "اتصور في كل مكان", "اقعد في مكاني منغير ما اتحرك"], correct: 0 },
+            { type: "choice", question: "14. تفتكر إن أنا ندمان علشان عرفتك؟", options: ["أه", "لا"], correct: "any" },
+            { type: "text", question: "15. إيه هي النصيحة اللي قلتهالك وعملت فرق في حياتك؟" },
+            { type: "text", question: "16. إيه النصيحة اللي أنت عايز تديهالي؟" },
+            { type: "choice", question: "17. حالياً شايفني إيه؟", options: ["أخ", "مجرد صاحب", "حد عزيز عليك أوي", "عادي"], correct: "any" },
+            { type: "choice", question: "18. عمري خذلتك？", options: ["أه", "لا"], correct: "any" },
+            { type: "text", question: "19. لو تقدر توصف علاقتنا بكلمة واحدة بس هتكون إيه؟" },
+            { type: "text", question: "20. اديني مسدج أو سيب ليا نصيحة تاريخية" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "";
+        let userResponses = {};
+        let detailedResults = []; 
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const usernameInput = document.getElementById('username-input');
+        const displayName = document.getElementById('display-name');
+        const progressText = document.getElementById('progress-text');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const textAnswerContainer = document.getElementById('text-answer-container');
+        const textAnswerField = document.getElementById('text-answer-field');
+        const scoreTextElement = document.getElementById('score-text');
+        const reviewContainer = document.getElementById('review-container');
+        const leaderboardRows = document.getElementById('leaderboard-rows');
+
+        function startQuiz() {
+            userName = usernameInput.value.trim();
+            if (userName === "") {
+                alert("من فضلك اكتب اسمك أولاً");
+                return;
+            }
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            optionsContainer.innerHTML = "";
+            textAnswerField.value = "";
+            progressText.innerText = `السؤال ${currentQuestionIndex + 1} من 20`;
+            
+            let currentQuestion = quizData[currentQuestionIndex];
+            questionTextElement.innerText = currentQuestion.question;
+
+            if (currentQuestion.type === "choice") {
+                optionsContainer.style.display = "block";
+                textAnswerContainer.style.display = "none";
+
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.innerText = option;
+                    button.classList.add('option-btn');
+                    button.onclick = () => handleChoiceAnswer(option, index);
+                    optionsContainer.appendChild(button);
+                });
+            } else {
+                optionsContainer.style.display = "none";
+                textAnswerContainer.style.display = "block";
+            }
+        }
+
+        function handleChoiceAnswer(selectedOptionText, selectedIndex) {
+            let currentQuestion = quizData[currentQuestionIndex];
+            userResponses[`سؤال ${currentQuestionIndex + 1}`] = selectedOptionText;
+
+            let isCorrect = false;
+            let correctAnswerText = "";
+
+            if (currentQuestion.correct === "any") {
+                score++; 
+                isCorrect = true;
+                correctAnswerText = "أي إجابة مقبولة";
+            } else if (selectedIndex === currentQuestion.correct) {
+                score++; 
+                isCorrect = true;
+                correctAnswerText = currentQuestion.options[currentQuestion.correct];
+            } else {
+                correctAnswerText = currentQuestion.options[currentQuestion.correct];
+            }
+
+            detailedResults.push({
+                question: currentQuestion.question,
+                userAnswer: selectedOptionText,
+                correctAnswer: correctAnswerText,
+                isCorrect: isCorrect,
+                type: "choice"
+            });
+
+            nextQuestion();
+        }
+
+        function submitTextAnswer() {
+            let textAnswer = textAnswerField.value.trim();
+            if (textAnswer === "") {
+                alert("يرجى كتابة أي شيء قبل الانتقال للسؤال التالي");
+                return;
+            }
+
+            userResponses[`سؤال ${currentQuestionIndex + 1}`] = textAnswer;
+            score++; 
+
+            detailedResults.push({
+                question: quizData[currentQuestionIndex].question,
+                userAnswer: textAnswer,
+                correctAnswer: "تم استلام الإجابة بنجاح ومقبولة تلقائياً",
+                isCorrect: true,
+                type: "text"
+            });
+
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                generateReviewDOM();
+                saveAndDisplayLeaderboard();
+                sendResultsToOwner();
+            }
+        }
+
+        function generateReviewDOM() {
+            reviewContainer.innerHTML = "";
+            detailedResults.forEach((item) => {
+                const div = document.createElement('div');
+                div.classList.add('review-item');
+                
+                if (item.isCorrect) {
+                    div.classList.add('correct-item');
+                } else {
+                    div.classList.add('wrong-item');
+                }
+
+                if (item.type === "choice") {
+                    div.innerHTML = `
+                        <strong>${item.question}</strong><br>
+                        إجابتك: <span class="user-choice ${item.isCorrect ? 'is-correct' : ''}">${item.userAnswer}</span><br>
+                        ${item.isCorrect ? '' : `الإجابة الصحيحة: <span class="correct-answer">${item.correctAnswer}</span>`}
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <strong>${item.question}</strong><br>
+                        إجابتك النصية: <span class="user-choice is-correct">${item.userAnswer}</span><br>
+                        حالة الإجابة: <span class="correct-answer">${item.correctAnswer}</span>
+                    `;
+                }
+                reviewContainer.appendChild(div);
+            });
+        }
+
+        function saveAndDisplayLeaderboard() {
+            // جلب البيانات السابقة المخزنة محلياً
+            let scoresData = localStorage.getItem('quiz_scores_list');
+            let scoresList = scoresData ? JSON.parse(scoresData) : [];
+
+            // إضافة النتيجة الحالية
+            scoresList.push({ name: userName, score: score });
+
+            // ترتيب تنازلي حسب الأعلى درجة
+            scoresList.sort((a, b) => b.score - a.score);
+
+            // حفظ القائمة المحدثة
+            localStorage.setItem('quiz_scores_list', JSON.stringify(scoresList));
+
+            // عرض لوحة الترتيب داخل الجدول
+            leaderboardRows.innerHTML = "";
+            scoresList.forEach((player, index) => {
+                const row = document.createElement('tr');
+                let rankText = index + 1;
+                
+                if(index === 0) rankText = "المركز الأول 👑";
+
+                row.innerHTML = `
+                    <td class="${index === 0 ? 'top-rank' : ''}">${rankText}</td>
+                    <td>${player.name}</td>
+                    <td><strong>${player.score}</strong> / 20</td>
+                `;
+                leaderboardRows.appendChild(row);
+            });
+        }
+
+        function sendResultsToOwner() {
+            quizScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            displayName.innerText = userName;
+            scoreTextElement.innerText = score;
+            
+            document.getElementById('loading-status').style.display = "block";
+
+            let formData = new FormData();
+            formData.append("اسم الصديق", userName);
+            formData.append("الدرجة النهائية", `${score} من 20`);
+            
+            for (let key in userResponses) {
+                formData.append(key, userResponses[key]);
+            }
+
+            fetch(`https://formspree.io/f/xvgonzzo`, {
+                method: "POST",
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
+                document.getElementById('loading-status').innerText = "تم حفظ الترتيب وإرسال الإجابات بنجاح";
+            }).catch(error => {
+                document.getElementById('loading-status').innerText = "تم تحديث لوحة المنافسة";
+            });
+        }
+    </script>
+</body>
+</html>
